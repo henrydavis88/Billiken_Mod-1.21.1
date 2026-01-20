@@ -15,5 +15,6 @@ public class ModItemModelProvider  extends ItemModelProvider {
     @Override
     protected void registerModels() {
         basicItem(ModItems.TUITION.get());
+        //basicItem(ModItems.TOMATO.get());
     }
 }

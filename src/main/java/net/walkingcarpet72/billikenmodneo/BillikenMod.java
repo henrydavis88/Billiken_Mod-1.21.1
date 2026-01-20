@@ -1,6 +1,12 @@
 package net.walkingcarpet72.billikenmodneo;
 
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.EntityRenderers;
+import net.minecraft.client.renderer.entity.layers.ArrowLayer;
+import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -8,10 +14,15 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
+import net.walkingcarpet72.billikenmodneo.entity.client.BillikenModel;
 import net.walkingcarpet72.billikenmodneo.entity.client.BillikenRenderer;
 import net.walkingcarpet72.billikenmodneo.billiken_recipe.AllBillikenRecipes;
 import net.walkingcarpet72.billikenmodneo.billiken_recipe.BillikenRecipe;
+//import net.walkingcarpet72.billikenmodneo.entity.client.TomatoLayer;
+//import net.walkingcarpet72.billikenmodneo.entity.client.TomatoProjectileRenderer;
+import net.walkingcarpet72.billikenmodneo.sounds.ModSounds;
 import net.walkingcarpet72.billikenmodneo.util.ModUtils;
 import org.slf4j.Logger;
 
@@ -61,6 +72,7 @@ public class BillikenMod {
 
         ModUtils.register(modEventBus);
 
+        ModSounds.register(modEventBus);
 
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
@@ -125,7 +137,22 @@ public class BillikenMod {
 
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
+            LOGGER.atInfo().log(BillikenModel.LAYER_LOCATION.toString());
             EntityRenderers.register(ModEntities.BILLIKEN.get(), BillikenRenderer::new);
+            //EntityRenderers.register(ModEntities.TOMATO.get(), TomatoProjectileRenderer::new);
         }
+        /*
+        @SubscribeEvent
+        public static void addLayers(EntityRenderersEvent.AddLayers event) {
+            for (PlayerSkin.Model skin : event.getSkins()) {
+                if (event.getSkin(skin) instanceof PlayerRenderer playerRenderer) {
+                    playerRenderer.addLayer(new TomatoLayer<>(playerRenderer));
+                    LOGGER.atInfo().log("RenderCheck");
+                    LOGGER.atInfo().log(playerRenderer.toString());
+                }
+            }
+        }
+
+         */
     }
 }
