@@ -22,6 +22,7 @@ import net.walkingcarpet72.billikenmodneo.billiken_recipe.AllBillikenRecipes;
 import net.walkingcarpet72.billikenmodneo.billiken_recipe.BillikenRecipe;
 //import net.walkingcarpet72.billikenmodneo.entity.client.TomatoLayer;
 //import net.walkingcarpet72.billikenmodneo.entity.client.TomatoProjectileRenderer;
+import net.walkingcarpet72.billikenmodneo.entity.client.FrisbeeProjectileRenderer;
 import net.walkingcarpet72.billikenmodneo.sounds.ModSounds;
 import net.walkingcarpet72.billikenmodneo.util.ModUtils;
 import org.slf4j.Logger;
@@ -139,6 +140,7 @@ public class BillikenMod {
         public static void onClientSetup(FMLClientSetupEvent event) {
             LOGGER.atInfo().log(BillikenModel.LAYER_LOCATION.toString());
             EntityRenderers.register(ModEntities.BILLIKEN.get(), BillikenRenderer::new);
+            EntityRenderers.register(ModEntities.FRISBEE.get(), FrisbeeProjectileRenderer::new);
             //EntityRenderers.register(ModEntities.TOMATO.get(), TomatoProjectileRenderer::new);
         }
         /*

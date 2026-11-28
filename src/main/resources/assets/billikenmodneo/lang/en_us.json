@@ -1,6 +1,6 @@
 {
   "item.billikenmodneo.tuition": "Tuition",
-  "item.billikenmodneo.tomato": "Tomato",
+  "item.billikenmodneo.frisbee": "Frisbee",
 
   "item.billikenmodneo.tuition_block": "Block of Tuition",
   "block.billikenmodneo.tuition_block": "Block of Tuition",
@@ -11,5 +11,5 @@
   "enchantment.billikenmodneo.billiken_bounty": "Billiken Bounty Enchantment",
 
   "entity.billikenmodneo.billiken": "Billiken",
-  "entity.billikenmodneo.tomato": "Tomato"
+  "entity.billikenmodneo.frisbee": "Frisbee"
 }
