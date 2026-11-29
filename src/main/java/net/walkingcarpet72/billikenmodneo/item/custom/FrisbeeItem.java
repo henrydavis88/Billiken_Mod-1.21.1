@@ -25,8 +25,10 @@ import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.event.EventHooks;
 import net.walkingcarpet72.billikenmodneo.BillikenMod;
+import net.walkingcarpet72.billikenmodneo.component.ModDataComponents;
 import net.walkingcarpet72.billikenmodneo.entity.custom.FrisbeeProjectileEntity;
 import org.jline.keymap.KeyMap;
 import org.slf4j.Logger;
@@ -81,7 +83,7 @@ public class FrisbeeItem extends Item {
             if (!pLevel.isClientSide) {
                 FrisbeeProjectileEntity frisbeeEntity = new FrisbeeProjectileEntity(pPlayer, pLevel);
                 frisbeeEntity.shootFromRotation(pPlayer, pPlayer.getXRot(), pPlayer.getYRot(), 0.0F, 1.5F * chargeTime, 0F);
-                frisbeeEntity.setCurve(curve);
+                frisbeeEntity.setCurve(stack.get(ModDataComponents.CURVE));
                 //LOGGER.info((String.valueOf(0.75F * chargeTime)));
                 pLevel.addFreshEntity(frisbeeEntity);
             }
@@ -98,18 +100,19 @@ public class FrisbeeItem extends Item {
                     pPlayer.setDeltaMovement(0, pPlayer.getY(), 0);
                     //add new functionality to movement keys
                     if(Minecraft.getInstance().player.input.up) {
-                        if(curve < 0.2) {
-                            curve += 0.01;
+                        if(stack.get(ModDataComponents.CURVE) < 0.2) {
+                            stack.set(ModDataComponents.CURVE, stack.get(ModDataComponents.CURVE) + 0.01);
                         }
                     } else if (Minecraft.getInstance().player.input.down) {
-                        if(curve > -0.2) {
-                            curve -= 0.01;
+                        if(stack.get(ModDataComponents.CURVE) > -0.2) {
+                            stack.set(ModDataComponents.CURVE, stack.get(ModDataComponents.CURVE) - 0.01);
                         }
                     }
-                    LOGGER.info(String.valueOf(curve));
+
+                    //LOGGER.info(String.valueOf(stack.get(ModDataComponents.CURVE)));
 
                 } else {
-                    curve = 0;
+                    stack.set(ModDataComponents.CURVE, 0.0);
                 }
             }
         }

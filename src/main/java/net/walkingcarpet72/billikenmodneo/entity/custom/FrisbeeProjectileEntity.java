@@ -86,6 +86,8 @@ public class FrisbeeProjectileEntity extends AbstractArrow {
 
     public void setCurve(double curve) {
         this.move_amount = curve;
+        LOGGER.info("Curve");
+        LOGGER.info(String.valueOf(this.move_amount));
     }
 
     @Override
@@ -166,7 +168,7 @@ public class FrisbeeProjectileEntity extends AbstractArrow {
                 double new_z = vec3.z;
                 //LOGGER.info(String.valueOf("Delta_Before"));
 
-                if (this.curve != 0) {
+                if (this.move_amount != 0) {
                     double x_comp = vec3.x;
                     double z_comp = vec3.z;
 
@@ -184,7 +186,8 @@ public class FrisbeeProjectileEntity extends AbstractArrow {
                     //LOGGER.info("Hyp");
                     //LOGGER.info(String.valueOf(hyp));
 
-
+                    LOGGER.info("Move Amount");
+                    LOGGER.info(String.valueOf(this.move_amount));
 
                     double new_angle = x_z_angle + this.move_amount;
 

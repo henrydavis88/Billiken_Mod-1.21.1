@@ -16,6 +16,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.registries.DataPackRegistryEvent;
+import net.walkingcarpet72.billikenmodneo.component.ModDataComponents;
 import net.walkingcarpet72.billikenmodneo.entity.client.BillikenModel;
 import net.walkingcarpet72.billikenmodneo.entity.client.BillikenRenderer;
 import net.walkingcarpet72.billikenmodneo.billiken_recipe.AllBillikenRecipes;
@@ -75,6 +76,8 @@ public class BillikenMod {
 
         ModSounds.register(modEventBus);
 
+        ModDataComponents.register(modEventBus);
+
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
 
@@ -89,6 +92,7 @@ public class BillikenMod {
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
         if(event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
             event.accept(ModItems.TUITION);
+            event.accept(ModItems.FRISBEE);
         }
 
         if(event.getTabKey() == CreativeModeTabs.BUILDING_BLOCKS) {
