@@ -1,0 +1,4 @@
+{
+  "package": "net.walkingcarpet72.billikenmodneo.mixin",
+  "mixins": ["PlayerMixin"]
+}

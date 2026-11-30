@@ -30,6 +30,7 @@ import net.neoforged.neoforge.event.EventHooks;
 import net.walkingcarpet72.billikenmodneo.BillikenMod;
 import net.walkingcarpet72.billikenmodneo.component.ModDataComponents;
 import net.walkingcarpet72.billikenmodneo.entity.custom.FrisbeeProjectileEntity;
+//import net.walkingcarpet72.billikenmodneo.gui.FrisbeeScreen;
 import org.jline.keymap.KeyMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,7 +40,7 @@ import java.util.Properties;
 
 public class FrisbeeItem extends Item {
 
-    private double curve = 0;
+    private int power = 0;
 
     public FrisbeeItem(Properties properties) {
         super(properties);
@@ -86,6 +87,7 @@ public class FrisbeeItem extends Item {
                 frisbeeEntity.setCurve(stack.get(ModDataComponents.CURVE));
                 //LOGGER.info((String.valueOf(0.75F * chargeTime)));
                 pLevel.addFreshEntity(frisbeeEntity);
+                stack.set(ModDataComponents.POWER, 0);
             }
         }
 
@@ -96,8 +98,10 @@ public class FrisbeeItem extends Item {
         if (level instanceof ServerLevel serverlevel) {
             if(entity instanceof  Player pPlayer) {
                 if(isSelected) {
+                    //Minecraft.getInstance().setScreen(new FrisbeeScreen());
                     //Override movement
                     pPlayer.setDeltaMovement(0, pPlayer.getY(), 0);
+
                     //add new functionality to movement keys
                     if(Minecraft.getInstance().player.input.up) {
                         if(stack.get(ModDataComponents.CURVE) < 0.2) {
@@ -109,14 +113,24 @@ public class FrisbeeItem extends Item {
                         }
                     }
 
-                    //LOGGER.info(String.valueOf(stack.get(ModDataComponents.CURVE)));
-
                 } else {
                     stack.set(ModDataComponents.CURVE, 0.0);
+                    stack.set(ModDataComponents.POWER, 0);
                 }
             }
         }
 
+
+    }
+
+    @Override
+    public void onUseTick(Level level, LivingEntity livingEntity, ItemStack stack, int remainingUseDuration) {
+        if(stack.get(ModDataComponents.POWER) <= 40) {
+            stack.set(ModDataComponents.POWER, stack.get(ModDataComponents.POWER) + 1);
+            //LOGGER.info(String.valueOf(ModDataComponents.POWER));
+        } else {
+            stack.set(ModDataComponents.POWER, 0);
+        }
     }
 
 }

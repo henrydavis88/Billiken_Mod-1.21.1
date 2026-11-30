@@ -20,6 +20,9 @@ public class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Double>> CURVE = register("curve",
             builder -> builder.persistent(Codec.DOUBLE));
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> POWER = register("power",
+            builder -> builder.persistent(Codec.INT));
+
 
 
     private static <T>DeferredHolder<DataComponentType<?>, DataComponentType<T>> register(String name,
