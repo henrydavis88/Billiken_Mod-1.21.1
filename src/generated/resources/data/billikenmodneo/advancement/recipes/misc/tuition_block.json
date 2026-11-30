@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "billikenmodneo:tuition_block"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_tuition": {
+      "conditions": {
+        "items": [
+          {
+            "items": "billikenmodneo:tuition"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_tuition"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "billikenmodneo:tuition_block"
+    ]
+  }
+}
