@@ -32,7 +32,7 @@ public class ClientHudHandler {
                         guiGraphics.drawString(minecraft.font, text, 10, 10, 0xFFFFFF);
 
                         int power = minecraft.player.getMainHandItem().get(ModDataComponents.POWER);
-                        LOGGER.info(String.valueOf(power));
+                        //LOGGER.info(String.valueOf(power));
                         String text2 = "Power: " + String.valueOf(power);
 
                         guiGraphics.drawString(minecraft.font, text2, 10, 20, 0xFFFFFF);
