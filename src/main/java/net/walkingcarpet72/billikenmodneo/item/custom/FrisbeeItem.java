@@ -76,7 +76,6 @@ public class FrisbeeItem extends Item {
 
     public void releaseUsing(ItemStack stack, Level pLevel, LivingEntity entityLiving, int timeLeft) {
         if(entityLiving instanceof Player pPlayer) {
-            //LOGGER.info((String.valueOf(this.getUseDuration(stack, pPlayer))));
             int i = this.getUseDuration(stack, entityLiving) - timeLeft;
             float chargeTime = getPowerForTime(i);
             pLevel.playSound(null, pPlayer.getX(), pPlayer.getY(), pPlayer.getZ(),
@@ -85,10 +84,12 @@ public class FrisbeeItem extends Item {
                 FrisbeeProjectileEntity frisbeeEntity = new FrisbeeProjectileEntity(pPlayer, pLevel);
                 frisbeeEntity.shootFromRotation(pPlayer, pPlayer.getXRot(), pPlayer.getYRot(), 0.0F, 1.5F * chargeTime, 0F);
                 frisbeeEntity.setCurve(stack.get(ModDataComponents.CURVE));
-                //LOGGER.info((String.valueOf(0.75F * chargeTime)));
+                frisbeeEntity.setXRot(stack.get(ModDataComponents.CURVE).floatValue());
                 pLevel.addFreshEntity(frisbeeEntity);
                 stack.set(ModDataComponents.POWER, 0);
+
             }
+            stack.consume(1, entityLiving);
         }
 
     }
@@ -116,6 +117,7 @@ public class FrisbeeItem extends Item {
                 } else {
                     stack.set(ModDataComponents.CURVE, 0.0);
                     stack.set(ModDataComponents.POWER, 0);
+                    stack.set(ModDataComponents.Y_ANGLE, 0.0);
                 }
             }
         }

@@ -1,4 +1,5 @@
 {
   "package": "net.walkingcarpet72.billikenmodneo.mixin",
-  "mixins": ["PlayerMixin"]
+  "mixins": ["PlayerMixin"],
+  "compatibilityLevel": "JAVA_21"
 }

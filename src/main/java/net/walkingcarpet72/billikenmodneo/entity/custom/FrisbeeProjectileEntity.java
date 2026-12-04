@@ -2,20 +2,32 @@ package net.walkingcarpet72.billikenmodneo.entity.custom;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ProjectileDeflection;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.*;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.event.EventHooks;
 import net.walkingcarpet72.billikenmodneo.BillikenMod;
 import net.walkingcarpet72.billikenmodneo.entity.ModEntities;
@@ -28,18 +40,29 @@ public class FrisbeeProjectileEntity extends AbstractArrow {
     private float rotation;
     public Vec2 groundedOffset;
     private int life;
-    private double start_X;
-    private double start_Y;
-    private double start_Z;
+    public double start_X = 0.0;
+    public double start_Y = 0.0;
+    public double start_Z = 0.0;
     private double rot_X;
     private double rot_Y;
     private double rot_Z;
     private int counter = 0;
     private double base_change;
     private double grav;
-    private double rotate_Y = 0;
-    private double move_amount;
+    public double rotate_Y = 0;
+    public double move_amount = 0.0;
     private double curve;
+
+    protected static final EntityDataAccessor<Float> FRISBEE_CURVE_AMOUNT = SynchedEntityData.defineId(FrisbeeProjectileEntity.class, EntityDataSerializers.FLOAT);
+
+    protected static final EntityDataAccessor<Float> Y_ROT_AMOUNT = SynchedEntityData.defineId(FrisbeeProjectileEntity.class, EntityDataSerializers.FLOAT);
+
+    protected static final EntityDataAccessor<Float> X_START_AMOUNT = SynchedEntityData.defineId(FrisbeeProjectileEntity.class, EntityDataSerializers.FLOAT);
+
+    protected static final EntityDataAccessor<Float> Z_START_AMOUNT = SynchedEntityData.defineId(FrisbeeProjectileEntity.class, EntityDataSerializers.FLOAT);
+
+
+
 
     public static final Logger LOGGER = LoggerFactory.getLogger(BillikenMod.MOD_ID);
 
@@ -53,6 +76,19 @@ public class FrisbeeProjectileEntity extends AbstractArrow {
         super(ModEntities.FRISBEE.get(), shooter, level, new ItemStack(ModItems.FRISBEE.get()), null);
     }
 
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(FRISBEE_CURVE_AMOUNT, 0.0F);
+        builder.define(Y_ROT_AMOUNT, 0.0F);
+        builder.define(X_START_AMOUNT, 0.0F);
+        builder.define(Z_START_AMOUNT, 0.0F);
+    }
+
+    @Override
+    protected SoundEvent getDefaultHitGroundSoundEvent() {
+        return SoundEvents.HEAVY_CORE_HIT;
+    }
 
 
     @Override
@@ -76,7 +112,13 @@ public class FrisbeeProjectileEntity extends AbstractArrow {
     protected void onHitEntity(EntityHitResult result) {
         super.onHitEntity(result);
         Entity entity = result.getEntity();
-        entity.hurt(this.damageSources().thrown(this, this.getOwner()), 4);
+
+        if (entity instanceof Player player) {
+            player.addItem(ModItems.FRISBEE.toStack());
+        } else {
+            entity.hurt(this.damageSources().thrown(this, this.getOwner()), 4);
+        }
+
 
         if (!this.level().isClientSide) {
             this.level().broadcastEntityEvent(this, (byte)3);
@@ -86,6 +128,7 @@ public class FrisbeeProjectileEntity extends AbstractArrow {
 
     public void setCurve(double curve) {
         this.move_amount = curve;
+        this.setFrisbeeCurveAmount((float) curve);
         //LOGGER.info("Curve");
         //LOGGER.info(String.valueOf(this.move_amount));
     }
@@ -112,12 +155,14 @@ public class FrisbeeProjectileEntity extends AbstractArrow {
         this.start_X = curMovement.x;
         this.start_Y = curMovement.y;
         this.start_Z = curMovement.z;
+        this.setStart_Amount((float) this.start_X, (float) this.start_Z);
         //LOGGER.info(String.valueOf("X"));
         //LOGGER.info(String.valueOf(start_X));
         //LOGGER.info(String.valueOf("Y"));
         //LOGGER.info(String.valueOf(start_Y));
         //LOGGER.info(String.valueOf("Z"));
         //LOGGER.info(String.valueOf(start_Z));
+
         if (shooter instanceof Player player) {
             Vec3 rotation = player.getLookAngle();
             this.rot_X = rotation.x;
@@ -146,9 +191,13 @@ public class FrisbeeProjectileEntity extends AbstractArrow {
             }
             //LOGGER.info(String.valueOf("Grav"));
             //LOGGER.info(String.valueOf(this.grav));
-            this.rotate_Y = this.rot_Y;
+            this.setY_Rot_Amount((float) this.rot_Y);
 
         }
+
+        this.setBaseDamage(0.0F);
+
+
     }
 
     @Override
@@ -159,6 +208,8 @@ public class FrisbeeProjectileEntity extends AbstractArrow {
 
         this.counter++;
 
+        //LOGGER.info(String.valueOf(this.getXRot()));
+
         if(!isGrounded()) {
             // calculate how delta movement should change
             //double change =  ((double) (counter * counter) / 1000);
@@ -167,6 +218,7 @@ public class FrisbeeProjectileEntity extends AbstractArrow {
                 double new_x = vec3.x;
                 double new_z = vec3.z;
                 //LOGGER.info(String.valueOf("Delta_Before"));
+                //LOGGER.info(String.valueOf("Move Amount: ") + String.valueOf(this.move_amount));
 
                 if (this.move_amount != 0) {
                     double x_comp = vec3.x;
@@ -266,143 +318,22 @@ public class FrisbeeProjectileEntity extends AbstractArrow {
 
 
         }
-        /*
-        if (this.xRotO == 0.0F && this.yRotO == 0.0F) {
-            double d0 = vec3.horizontalDistance();
-            this.setYRot((float)(Mth.atan2(vec3.x, vec3.z) * (double)180.0F / (double)(float)Math.PI));
-            this.setXRot((float)(Mth.atan2(vec3.y, d0) * (double)180.0F / (double)(float)Math.PI));
-            this.yRotO = this.getYRot();
-            this.xRotO = this.getXRot();
-        } */
 
-        BlockPos blockpos = this.blockPosition();
-        BlockState blockstate = this.level().getBlockState(blockpos);
-        if (!blockstate.isAir() && !flag) {
-            VoxelShape voxelshape = blockstate.getCollisionShape(this.level(), blockpos);
-            if (!voxelshape.isEmpty()) {
-                Vec3 vec31 = this.position();
-
-                for(AABB aabb : voxelshape.toAabbs()) {
-                    if (aabb.move(blockpos).contains(vec31)) {
-                        this.inGround = true;
-                        break;
-                    }
-                }
-            }
-        }
-
-        if (this.shakeTime > 0) {
-            --this.shakeTime;
-        }
-
-        if (this.isInWaterOrRain() || blockstate.is(Blocks.POWDER_SNOW) || this.isInFluidType((fluidType, height) -> this.canFluidExtinguish(fluidType))) {
-            this.clearFire();
-        }
-
-        if (this.inGround && !flag) {
-            if (this.lastState != blockstate && this.shouldFall()) {
-                this.startFalling();
-            } else if (!this.level().isClientSide) {
-                this.tickDespawn();
-            }
-
-            ++this.inGroundTime;
-        } else {
-            this.inGroundTime = 0;
-            Vec3 vec32 = this.position();
-            Vec3 vec33 = vec32.add(vec3);
-            HitResult hitresult = this.level().clip(new ClipContext(vec32, vec33, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-            if (hitresult.getType() != HitResult.Type.MISS) {
-                vec33 = hitresult.getLocation();
-            }
-
-            while(!this.isRemoved()) {
-                EntityHitResult entityhitresult = this.findHitEntity(vec32, vec33);
-                if (entityhitresult != null) {
-                    hitresult = entityhitresult;
-                }
-
-                if (hitresult != null && hitresult.getType() == HitResult.Type.ENTITY) {
-                    Entity entity = ((EntityHitResult)hitresult).getEntity();
-                    Entity entity1 = this.getOwner();
-                    if (entity instanceof Player && entity1 instanceof Player && !((Player)entity1).canHarmPlayer((Player)entity)) {
-                        hitresult = null;
-                        entityhitresult = null;
-                    }
-                }
-
-                if (hitresult != null && hitresult.getType() != HitResult.Type.MISS && !flag) {
-                    if (EventHooks.onProjectileImpact(this, hitresult)) {
-                        break;
-                    }
-
-                    ProjectileDeflection projectiledeflection = this.hitTargetOrDeflectSelf(hitresult);
-                    this.hasImpulse = true;
-                    if (projectiledeflection != ProjectileDeflection.NONE) {
-                        break;
-                    }
-                }
-
-                if (entityhitresult == null || this.getPierceLevel() <= 0) {
-                    break;
-                }
-
-                hitresult = null;
-            }
-
-            vec3 = this.getDeltaMovement();
-            double d5 = vec3.x;
-            double d6 = vec3.y;
-            double d1 = vec3.z;
-            if (this.isCritArrow()) {
-                for(int i = 0; i < 4; ++i) {
-                    this.level().addParticle(ParticleTypes.CRIT, this.getX() + d5 * (double)i / (double)4.0F, this.getY() + d6 * (double)i / (double)4.0F, this.getZ() + d1 * (double)i / (double)4.0F, -d5, -d6 + 0.2, -d1);
-                }
-            }
-
-            double d7 = this.getX() + d5;
-            double d2 = this.getY() + d6;
-            double d3 = this.getZ() + d1;
-            double d4 = vec3.horizontalDistance();
-            if (flag) {
-                this.setYRot((float)(Mth.atan2(-d5, -d1) * (double)180.0F / (double)(float)Math.PI));
-            } else {
-                this.setYRot((float)(Mth.atan2(d5, d1) * (double)180.0F / (double)(float)Math.PI));
-            }
-
-            this.setXRot((float)(Mth.atan2(d6, d4) * (double)180.0F / (double)(float)Math.PI));
-            this.setXRot(lerpRotation(this.xRotO, this.getXRot()));
-            this.setYRot(lerpRotation(this.yRotO, this.getYRot()));
-            float f = 0.99F;
-            if (this.isInWater()) {
-                for(int j = 0; j < 4; ++j) {
-                    float f1 = 0.25F;
-                    this.level().addParticle(ParticleTypes.BUBBLE, d7 - d5 * (double)0.25F, d2 - d6 * (double)0.25F, d3 - d1 * (double)0.25F, d5, d6, d1);
-                }
-
-                f = this.getWaterInertia();
-            }
-
-            this.setDeltaMovement(vec3.scale((double)f));
-            if (!flag) {
-                this.applyGravity();
-            }
-
-            this.setPos(d7, d2, d3);
-            this.checkInsideBlocks();
-        }
 
     }
 
-    private void startFalling() {
-        this.inGround = false;
-        Vec3 vec3 = this.getDeltaMovement();
-        this.setDeltaMovement(vec3.multiply((double)(this.random.nextFloat() * 0.2F), (double)(this.random.nextFloat() * 0.2F), (double)(this.random.nextFloat() * 0.2F)));
-        this.life = 0;
-    }
-
-    private boolean shouldFall() {
-        return this.inGround && this.level().noCollision((new AABB(this.position(), this.position())).inflate(0.06));
+    @Override
+    protected void onHitBlock(BlockHitResult result) {
+        this.lastState = this.level().getBlockState(result.getBlockPos());
+        super.onHitBlock(result);
+        Vec3 vec3 = result.getLocation().subtract(this.getX(), this.getY(), this.getZ());
+        Vec3 pos = this.position();
+        ItemStack newFrisbee = new ItemStack(ModItems.FRISBEE.asItem());
+        ItemEntity frisbeeEntity = new ItemEntity(this.level(), pos.x, pos.y, pos.z, newFrisbee);
+        frisbeeEntity.spawnAtLocation(newFrisbee);
+        //LOGGER.info(String.valueOf(frisbeeEntity.getName()));
+        //LOGGER.info(String.valueOf(frisbeeEntity.position()));
+        this.kill();
     }
 
     protected void tickDespawn() {
@@ -414,5 +345,79 @@ public class FrisbeeProjectileEntity extends AbstractArrow {
 
     }
 
+    protected void doKnockback(LivingEntity entity, DamageSource damageSource) {
+        float var10000;
+        label18: {
+                Level var6 = this.level();
+                if (var6 instanceof ServerLevel) {
+                    ServerLevel serverlevel = (ServerLevel) var6;
+                    break label18;
+                }
+
+
+            var10000 = 0.0F;
+        }
+
+        double d0 = (double) 2.0F;
+        if (d0 > (double)0.0F) {
+            double d1 = Math.max((double)0.0F, (double)1.0F - entity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+            Vec3 vec3 = this.getDeltaMovement().multiply((double)1.0F, (double)0.0F, (double)1.0F).normalize().scale(d0 * 0.6 * d1);
+            if (vec3.lengthSqr() > (double)0.0F) {
+                if (!(entity instanceof Player)) {
+                    entity.push(vec3.x, 0.1, vec3.z);
+
+                }
+            }
+        }
+
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag compound) {
+        super.readAdditionalSaveData(compound);
+        this.setFrisbeeCurveAmount(compound.getFloat("FrisbeeCurveAmount"));
+        this.setY_Rot_Amount(compound.getFloat("YRotAmount"));
+        this.setStart_Amount(compound.getFloat("XStart"), compound.getFloat("ZStart"));
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag compound) {
+        super.addAdditionalSaveData(compound);
+        compound.putFloat("FrisbeeCurveAmount", this.getFrisbeeCurveAmount());
+        compound.putFloat("YRotAmount", this.getY_Rot_Amount());
+        compound.putFloat("XStart", this.getX_Start_Amount());
+        compound.putFloat("ZStart", this.getZ_Start_Amount());
+    }
+
+
+    private void setFrisbeeCurveAmount(float coolDown) {
+        this.entityData.set(FRISBEE_CURVE_AMOUNT, coolDown);
+    }
+
+    public float getFrisbeeCurveAmount() {
+        return this.entityData.get(FRISBEE_CURVE_AMOUNT);
+    }
+
+
+    private void setY_Rot_Amount(float y_rot_amount) {
+        this.entityData.set(Y_ROT_AMOUNT, y_rot_amount);
+    }
+
+    public float getY_Rot_Amount() {
+        return this.entityData.get(Y_ROT_AMOUNT);
+    }
+
+    private void setStart_Amount(float start_X, float start_Z) {
+        this.entityData.set(X_START_AMOUNT, start_X);
+        this.entityData.set(Z_START_AMOUNT, start_Z);
+    }
+
+    public float getX_Start_Amount() {
+        return this.entityData.get(X_START_AMOUNT);
+    }
+
+    public float getZ_Start_Amount() {
+        return this.entityData.get(Z_START_AMOUNT);
+    }
 
 }

@@ -24,7 +24,8 @@ public class ModItems {
 
     public static final DeferredItem<Item> FRISBEE = ITEMS.register("frisbee",
             () -> new FrisbeeItem(new Item.Properties().stacksTo(1).component(ModDataComponents.CURVE.get(), 0.0)
-                    .component(ModDataComponents.POWER.get(), 0)));
+                    .component(ModDataComponents.POWER.get(), 0)
+                    .component(ModDataComponents.Y_ANGLE.get(), 0.0)));
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);

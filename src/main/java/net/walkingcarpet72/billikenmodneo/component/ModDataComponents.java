@@ -4,6 +4,7 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -20,8 +21,14 @@ public class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Double>> CURVE = register("curve",
             builder -> builder.persistent(Codec.DOUBLE));
 
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Double>> Y_ANGLE = register("y_angle",
+            builder -> builder.persistent(Codec.DOUBLE));
+
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> POWER = register("power",
             builder -> builder.persistent(Codec.INT));
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Double>> INITIAL_X_V = register("initial_x_v",
+            builder -> builder.persistent(Codec.DOUBLE));
 
 
 
